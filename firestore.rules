@@ -1,0 +1,1466 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPhoneId(phoneId) {
+      return phoneId is string
+        && phoneId.size() >= 5
+        && phoneId.size() <= 20
+        && phoneId.matches('^[0-9]+$');
+    }
+
+    function isValidLockId(lockId) {
+      return lockId is string
+        && lockId.size() >= 68
+        && lockId.size() <= 72
+        && lockId.matches('^(bank|upi)_[a-f0-9]{64}$');
+    }
+
+    function isValidDepositOrderId(orderNumber) {
+      return orderNumber is string
+        && orderNumber.size() >= 8
+        && orderNumber.size() <= 40
+        && orderNumber.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidWithdrawOrderId(orderNumber) {
+      return orderNumber is string
+        && orderNumber.size() >= 15
+        && orderNumber.size() <= 24
+        && orderNumber.matches('^W[0-9]{10}[A-Z]{4,8}$');
+    }
+
+    function isValidRecordId(recordId) {
+      return recordId is string
+        && recordId.size() >= 8
+        && recordId.size() <= 64
+        && recordId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidChatId(chatId) {
+      return chatId is string
+        && chatId.size() >= 11
+        && chatId.size() <= 20
+        && chatId.matches('^chat_[0-9]{6,12}$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string
+        && dateKey.size() == 10
+        && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidInviteCodeId(code) {
+      return code is string
+        && code.size() >= 8
+        && code.size() <= 20
+        && code.matches('^[0-9]+$');
+    }
+
+    function isValidWheelInviteCodeId(code) {
+      return code is string
+        && code.size() >= 7
+        && code.size() <= 16
+        && code.matches('^W[0-9]{6,12}$');
+    }
+
+    function isValidUidId(uid) {
+      return uid is string
+        && uid.size() >= 6
+        && uid.size() <= 12
+        && uid.matches('^[0-9]+$');
+    }
+
+    function isValidBankCardMap(card) {
+      return card is map
+        && card.keys().hasAll(['holderName', 'mobile', 'bankName', 'ifsc', 'maskedAccountNumber', 'accountHash', 'boundAt'])
+        && card.keys().hasOnly(['holderName', 'mobile', 'bankName', 'ifsc', 'maskedAccountNumber', 'accountHash', 'boundAt'])
+        && card.holderName is string && card.holderName.size() >= 2 && card.holderName.size() <= 64
+        && card.mobile is string && card.mobile.size() >= 10 && card.mobile.size() <= 15 && card.mobile.matches('^[0-9]+$')
+        && card.bankName is string && card.bankName.size() >= 2 && card.bankName.size() <= 64
+        && card.ifsc is string && card.ifsc.size() == 11 && card.ifsc.matches('^[A-Z]{4}0[A-Z0-9]{6}$')
+        && card.maskedAccountNumber is string && card.maskedAccountNumber.size() >= 6 && card.maskedAccountNumber.size() <= 24
+        && card.accountHash is string && card.accountHash.size() == 64 && card.accountHash.matches('^[a-f0-9]{64}$')
+        && card.boundAt is string && card.boundAt.size() >= 10 && card.boundAt.size() <= 40;
+    }
+
+    function isValidUpiMap(upi) {
+      return upi is map
+        && upi.keys().hasAll(['holderName', 'upiId', 'mobile', 'upiHash', 'boundAt'])
+        && upi.keys().hasOnly(['holderName', 'upiId', 'mobile', 'upiHash', 'boundAt'])
+        && upi.holderName is string && upi.holderName.size() >= 2 && upi.holderName.size() <= 64
+        && upi.upiId is string && upi.upiId.size() >= 5 && upi.upiId.size() <= 96 && upi.upiId.matches('^[a-zA-Z0-9._\\-]+@[a-zA-Z0-9]+$')
+        && upi.mobile is string && upi.mobile.size() >= 10 && upi.mobile.size() <= 15 && upi.mobile.matches('^[0-9]+$')
+        && upi.upiHash is string && upi.upiHash.size() == 64 && upi.upiHash.matches('^[a-f0-9]{64}$')
+        && upi.boundAt is string && upi.boundAt.size() >= 10 && upi.boundAt.size() <= 40;
+    }
+
+    function isValidClaimedRewardsList(rewards) {
+      return rewards is list
+        && rewards.size() <= 10
+        && (rewards.size() == 0 || (rewards[0] is number && rewards[0] >= 1 && rewards[0] <= 10));
+    }
+
+    function isValidClaimedInvitationTiers(tiers) {
+      return tiers is list
+        && tiers.size() <= 10
+        && (tiers.size() == 0 || (tiers[0] is number && tiers[0] >= 1 && tiers[0] <= 10));
+    }
+
+    function isValidWheelBoxAmounts(items) {
+      return items is list
+        && (
+          items.size() == 0
+          || (
+            items.size() == 4
+            && items[0] is number && items[0] >= 0 && items[0] <= 500
+            && items[1] is number && items[1] >= 0 && items[1] <= 500
+            && items[2] is number && items[2] >= 0 && items[2] <= 500
+            && items[3] is number && items[3] >= 0 && items[3] <= 500
+          )
+        );
+    }
+
+    function isValidStringList(items, maxItems, maxLen) {
+      return items is list
+        && items.size() <= maxItems
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= maxLen));
+    }
+
+    function isValidAccountProfileFields(data) {
+      return (!('uid' in data) || (data.uid is string && data.uid.size() >= 6 && data.uid.size() <= 12 && data.uid.matches('^[0-9]+$')))
+        && (!('memberName' in data) || (data.memberName is string && data.memberName.size() >= 3 && data.memberName.size() <= 24 && data.memberName.matches('^[a-zA-Z0-9_\\- ]+$')))
+        && (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 24 && data.avatarId.matches('^[a-zA-Z0-9_\\-]+$')))
+        && (!('language' in data) || (data.language is string && data.language in ['en', 'hi']))
+        && (!('agencyInviteCode' in data) || (data.agencyInviteCode is string && data.agencyInviteCode.size() >= 8 && data.agencyInviteCode.size() <= 20 && data.agencyInviteCode.matches('^[0-9]+$')));
+    }
+
+    function isValidAccountFinanceFields(data) {
+      return (!('balance' in data) || (data.balance is number && data.balance >= 0 && data.balance <= 100000000))
+        && (!('requiredBet' in data) || (data.requiredBet is number && data.requiredBet >= 0 && data.requiredBet <= 100000000))
+        && (!('vipLevel' in data) || (data.vipLevel is number && data.vipLevel >= 0 && data.vipLevel <= 10))
+        && (!('vipExp' in data) || (data.vipExp is number && data.vipExp >= 0 && data.vipExp <= 10000000000))
+        && (!('vipMaintenanceExp' in data) || (data.vipMaintenanceExp is number && data.vipMaintenanceExp >= 0 && data.vipMaintenanceExp <= 10000000000))
+        && (!('vipLastPromotionDate' in data) || (data.vipLastPromotionDate is string && data.vipLastPromotionDate.size() <= 16))
+        && (!('vipLastLevelChangeIso' in data) || (data.vipLastLevelChangeIso is string && data.vipLastLevelChangeIso.size() <= 40))
+        && (!('claimedLevelRewards' in data) || isValidClaimedRewardsList(data.claimedLevelRewards))
+        && (!('claimedMonthlyRewardMonth' in data) || (data.claimedMonthlyRewardMonth is string && data.claimedMonthlyRewardMonth.size() <= 10))
+        && (!('dailyWithdrawCount' in data) || (data.dailyWithdrawCount is number && data.dailyWithdrawCount >= 0 && data.dailyWithdrawCount <= 10))
+        && (!('dailyWithdrawDate' in data) || (data.dailyWithdrawDate is string && data.dailyWithdrawDate.size() <= 16))
+        && (!('claimedInvitationTiers' in data) || isValidClaimedInvitationTiers(data.claimedInvitationTiers))
+        && (!('attendanceStreak' in data) || (data.attendanceStreak is number && data.attendanceStreak >= 0 && data.attendanceStreak <= 7))
+        && (!('lastAttendanceDate' in data) || (data.lastAttendanceDate is string && data.lastAttendanceDate.size() <= 16))
+        && (!('attendanceTotalBonus' in data) || (data.attendanceTotalBonus is number && data.attendanceTotalBonus >= 0 && data.attendanceTotalBonus <= 100000000))
+        && (!('rebatePendingLotteryBet' in data) || (data.rebatePendingLotteryBet is number && data.rebatePendingLotteryBet >= 0 && data.rebatePendingLotteryBet <= 10000000000))
+        && (!('rebatePendingCasinoBet' in data) || (data.rebatePendingCasinoBet is number && data.rebatePendingCasinoBet >= 0 && data.rebatePendingCasinoBet <= 10000000000))
+        && (!('rebatePendingRummyBet' in data) || (data.rebatePendingRummyBet is number && data.rebatePendingRummyBet >= 0 && data.rebatePendingRummyBet <= 10000000000))
+        && (!('rebatePendingSlotsBet' in data) || (data.rebatePendingSlotsBet is number && data.rebatePendingSlotsBet >= 0 && data.rebatePendingSlotsBet <= 10000000000))
+        && (!('rebateTodayClaimed' in data) || (data.rebateTodayClaimed is number && data.rebateTodayClaimed >= 0 && data.rebateTodayClaimed <= 100000000))
+        && (!('rebateTodayDate' in data) || (data.rebateTodayDate is string && data.rebateTodayDate.size() <= 16))
+        && (!('rebateTotalClaimed' in data) || (data.rebateTotalClaimed is number && data.rebateTotalClaimed >= 0 && data.rebateTotalClaimed <= 100000000))
+        && (!('firstDepositBonusClaimed' in data) || data.firstDepositBonusClaimed is bool)
+        && (!('firstDepositBonusClaimedTier' in data) || (data.firstDepositBonusClaimedTier is number && data.firstDepositBonusClaimedTier in [0, 200, 5000, 10000, 50000, 100000]))
+        && (!('firstDepositBonusClaimedAmount' in data) || (data.firstDepositBonusClaimedAmount is number && data.firstDepositBonusClaimedAmount >= 0 && data.firstDepositBonusClaimedAmount <= 800))
+        && (!('firstDepositBonusClaimedDate' in data) || (data.firstDepositBonusClaimedDate is string && data.firstDepositBonusClaimedDate.size() <= 16));
+    }
+
+    function isValidAccountWheelFields(data) {
+      return (!('wheelReferrerPhone' in data) || (data.wheelReferrerPhone is string && data.wheelReferrerPhone.size() <= 20 && data.wheelReferrerPhone.matches('^[0-9]*$')))
+        && (!('wheelCycleId' in data) || (data.wheelCycleId is string && data.wheelCycleId.size() <= 40 && data.wheelCycleId.matches('^[a-zA-Z0-9_\\-]*$')))
+        && (!('wheelBoxOpened' in data) || data.wheelBoxOpened is bool)
+        && (!('wheelSelectedBoxIndex' in data) || (data.wheelSelectedBoxIndex is number && data.wheelSelectedBoxIndex >= -1 && data.wheelSelectedBoxIndex <= 3))
+        && (!('wheelBoxAmounts' in data) || isValidWheelBoxAmounts(data.wheelBoxAmounts))
+        && (!('wheelAmount' in data) || (data.wheelAmount is number && data.wheelAmount >= 0 && data.wheelAmount <= 500))
+        && (!('wheelSpinsAvailable' in data) || (data.wheelSpinsAvailable is number && data.wheelSpinsAvailable >= 0 && data.wheelSpinsAvailable <= 50))
+        && (!('wheelFreeSpinUsedToday' in data) || (data.wheelFreeSpinUsedToday is string && data.wheelFreeSpinUsedToday.size() <= 16))
+        && (!('wheelCycleStartedAtMs' in data) || (data.wheelCycleStartedAtMs is number && data.wheelCycleStartedAtMs >= 0 && data.wheelCycleStartedAtMs <= 9999999999999))
+        && (!('wheelCycleExpiresAtMs' in data) || (data.wheelCycleExpiresAtMs is number && data.wheelCycleExpiresAtMs >= 0 && data.wheelCycleExpiresAtMs <= 9999999999999))
+        && (!('wheelLastActivityAtMs' in data) || (data.wheelLastActivityAtMs is number && data.wheelLastActivityAtMs >= 0 && data.wheelLastActivityAtMs <= 9999999999999))
+        && (!('wheelQualifiedInvites' in data) || (data.wheelQualifiedInvites is number && data.wheelQualifiedInvites >= 0 && data.wheelQualifiedInvites <= 1000))
+        && (!('wheelSpinsUsedInCycle' in data) || (data.wheelSpinsUsedInCycle is number && data.wheelSpinsUsedInCycle >= 0 && data.wheelSpinsUsedInCycle <= 200))
+        && (!('balance' in data) || (data.balance is number && data.balance >= 0 && data.balance <= 100000000))
+        && (!('requiredBet' in data) || (data.requiredBet is number && data.requiredBet >= 0 && data.requiredBet <= 100000000));
+    }
+
+    function isValidAccountBase(data, phoneId) {
+      return data.keys().hasAll(['phone', 'countryCode', 'passwordHash', 'inviteCode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'phone', 'countryCode', 'passwordHash', 'inviteCode',
+          'uid', 'memberName', 'avatarId', 'language',
+          'balance', 'requiredBet', 'agencyInviteCode',
+          'vipLevel', 'vipExp', 'vipMaintenanceExp', 'vipLastPromotionDate',
+          'vipLastLevelChangeIso', 'claimedLevelRewards', 'claimedMonthlyRewardMonth',
+          'dailyWithdrawCount', 'dailyWithdrawDate', 'bankCard', 'upiAccount',
+          'referrerPhone', 'claimedInvitationTiers',
+          'attendanceStreak', 'lastAttendanceDate', 'attendanceTotalBonus',
+          'wheelReferrerPhone', 'wheelCycleId', 'wheelBoxOpened', 'wheelSelectedBoxIndex',
+          'wheelBoxAmounts', 'wheelAmount', 'wheelSpinsAvailable', 'wheelFreeSpinUsedToday',
+          'wheelCycleStartedAtMs', 'wheelCycleExpiresAtMs', 'wheelLastActivityAtMs',
+          'wheelQualifiedInvites', 'wheelSpinsUsedInCycle',
+          'rebatePendingLotteryBet', 'rebatePendingCasinoBet', 'rebatePendingRummyBet',
+          'rebatePendingSlotsBet', 'rebateTodayClaimed', 'rebateTodayDate', 'rebateTotalClaimed',
+          'firstDepositBonusClaimed', 'firstDepositBonusClaimedTier',
+          'firstDepositBonusClaimedAmount', 'firstDepositBonusClaimedDate',
+          'createdAt', 'updatedAt'
+        ])
+        && data.phone is string
+        && data.phone.size() >= 5
+        && data.phone.size() <= 20
+        && data.phone.matches('^[0-9]+$')
+        && data.phone == phoneId
+        && data.countryCode is string
+        && data.countryCode.size() >= 2
+        && data.countryCode.size() <= 6
+        && data.countryCode.matches('^\\+[0-9]{1,5}$')
+        && data.passwordHash is string
+        && data.passwordHash.size() == 64
+        && data.passwordHash.matches('^[a-f0-9]{64}$')
+        && data.inviteCode is string
+        && data.inviteCode.size() <= 32
+        && data.inviteCode.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserAccount(data, phoneId) {
+      return isValidAccountBase(data, phoneId)
+        && isValidAccountProfileFields(data)
+        && isValidAccountFinanceFields(data)
+        && isValidAccountWheelFields(data)
+        && (!('bankCard' in data) || data.bankCard == null || isValidBankCardMap(data.bankCard))
+        && (!('upiAccount' in data) || data.upiAccount == null || isValidUpiMap(data.upiAccount))
+        && (!('referrerPhone' in data) || (data.referrerPhone is string && data.referrerPhone.size() <= 20 && data.referrerPhone.matches('^[0-9]*$')));
+    }
+
+    function isValidAccountUpdateAction(newData, oldData) {
+      let changed = newData.diff(oldData).affectedKeys();
+      let samePassword = newData.passwordHash == oldData.passwordHash;
+      return (
+        // Action 1: Profile / settings / language sync (passwordHash untouched)
+        (
+          samePassword
+          && changed.hasOnly([
+            'updatedAt', 'uid', 'memberName', 'agencyInviteCode', 'avatarId', 'language'
+          ])
+          && isValidAccountProfileFields(newData)
+        )
+        // Action 2: Login password change (only passwordHash & updatedAt)
+        || (
+          changed.hasOnly(['passwordHash', 'updatedAt'])
+          && newData.passwordHash != oldData.passwordHash
+        )
+        // Action 3: Wallet / Wager / Withdrawal / VIP / Invitation Bonus / Attendance state transition
+        || (
+          samePassword
+          && changed.hasOnly([
+            'balance', 'requiredBet', 'vipLevel', 'vipExp', 'vipMaintenanceExp',
+            'vipLastPromotionDate', 'vipLastLevelChangeIso', 'claimedLevelRewards',
+            'claimedMonthlyRewardMonth', 'claimedInvitationTiers',
+            'attendanceStreak', 'lastAttendanceDate', 'attendanceTotalBonus',
+            'dailyWithdrawCount', 'dailyWithdrawDate',
+            'rebatePendingLotteryBet', 'rebatePendingCasinoBet', 'rebatePendingRummyBet',
+            'rebatePendingSlotsBet', 'rebateTodayClaimed', 'rebateTodayDate', 'rebateTotalClaimed',
+            'firstDepositBonusClaimed', 'firstDepositBonusClaimedTier',
+            'firstDepositBonusClaimedAmount', 'firstDepositBonusClaimedDate',
+            'updatedAt'
+          ])
+          && isValidAccountFinanceFields(newData)
+        )
+        // Action 4: Invite Wheel cycle, gift reveal, spin & cashout state transition
+        || (
+          samePassword
+          && changed.hasOnly([
+            'wheelCycleId', 'wheelBoxOpened', 'wheelSelectedBoxIndex',
+            'wheelBoxAmounts', 'wheelAmount', 'wheelSpinsAvailable',
+            'wheelFreeSpinUsedToday', 'wheelCycleStartedAtMs',
+            'wheelCycleExpiresAtMs', 'wheelLastActivityAtMs',
+            'wheelQualifiedInvites', 'wheelSpinsUsedInCycle',
+            'balance', 'requiredBet', 'updatedAt'
+          ])
+          && isValidAccountWheelFields(newData)
+        )
+        // Action 5: Permanent one-time Bank Card binding (atomic with payment_locks)
+        || (
+          samePassword
+          && (!('bankCard' in oldData) || oldData.bankCard == null)
+          && changed.hasOnly(['bankCard', 'updatedAt'])
+          && (
+            ('bankCard' in newData && isValidBankCardMap(newData.bankCard))
+              ? existsAfter(/databases/$(database)/documents/payment_locks/$('bank_' + newData.bankCard.accountHash))
+              : false
+          )
+        )
+        // Action 6: Permanent one-time UPI binding (atomic with payment_locks)
+        || (
+          samePassword
+          && (!('upiAccount' in oldData) || oldData.upiAccount == null)
+          && changed.hasOnly(['upiAccount', 'updatedAt'])
+          && (
+            ('upiAccount' in newData && isValidUpiMap(newData.upiAccount))
+              ? existsAfter(/databases/$(database)/documents/payment_locks/$('upi_' + newData.upiAccount.upiHash))
+              : false
+          )
+        )
+      );
+    }
+
+    function isValidPaymentLock(data) {
+      return data.keys().hasAll(['lockType', 'ownerPhone', 'createdAt'])
+        && data.keys().hasOnly(['lockType', 'ownerPhone', 'createdAt'])
+        && data.lockType is string
+        && data.lockType in ['bank', 'upi']
+        && isValidPhoneId(data.ownerPhone)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFeedbackEntry(data, feedbackId) {
+      return data.keys().hasAll(['id', 'phone', 'uid', 'memberName', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'phone', 'uid', 'memberName', 'message', 'status', 'createdAt'])
+        && isValidRecordId(data.id)
+        && data.id == feedbackId
+        && isValidPhoneId(data.phone)
+        && data.uid is string && data.uid.size() >= 6 && data.uid.size() <= 12 && data.uid.matches('^[0-9]+$')
+        && data.memberName is string && data.memberName.size() >= 3 && data.memberName.size() <= 24
+        && data.message is string && data.message.size() >= 15 && data.message.size() <= 200
+        && data.status is string && data.status in ['unread', 'reviewed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWorkOrderEntry(data, workOrderId) {
+      return data.keys().hasAll([
+          'id', 'phone', 'uid', 'category', 'categoryLabel', 'status',
+          'orderNumber', 'amount', 'utr', 'orderTime', 'dateStr', 'dayStr',
+          'formEntries', 'attachmentUrls', 'adminRemark', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'phone', 'uid', 'category', 'categoryLabel', 'status',
+          'orderNumber', 'amount', 'utr', 'orderTime', 'dateStr', 'dayStr',
+          'formEntries', 'attachmentUrls', 'adminRemark', 'createdAt', 'updatedAt'
+        ])
+        && isValidRecordId(data.id)
+        && data.id == workOrderId
+        && data.phone is string && data.phone.size() <= 20 && data.phone.matches('^[0-9]*$')
+        && data.uid is string && data.uid.size() <= 12 && data.uid.matches('^[0-9]*$')
+        && data.category is string && data.category in [
+          'deposit_not_received', 'withdrawal_problem', 'ifsc_modification',
+          'change_login_password', 'change_bank_name', 'modify_bank_info', 'modify_upi'
+        ]
+        && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 64
+        && data.status is string && data.status in ['Pending Review', 'Processing', 'Resolved', 'Rejected']
+        && data.orderNumber is string && data.orderNumber.size() <= 64
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && data.utr is string && data.utr.size() <= 48
+        && data.orderTime is string && data.orderTime.size() <= 40
+        && data.dateStr is string && data.dateStr.size() <= 20
+        && data.dayStr is string && data.dayStr.size() <= 20
+        && isValidStringList(data.formEntries, 25, 300)
+        && isValidStringList(data.attachmentUrls, 12, 320)
+        && data.adminRemark is string && data.adminRemark.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportChatSession(data, chatId) {
+      return data.keys().hasAll([
+          'chatId', 'uid', 'phone', 'memberName', 'status',
+          'lastMessage', 'unreadAdminCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'chatId', 'uid', 'phone', 'memberName', 'status',
+          'lastMessage', 'unreadAdminCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidChatId(data.chatId)
+        && data.chatId == chatId
+        && data.uid is string && data.uid.size() >= 6 && data.uid.size() <= 12 && data.uid.matches('^[0-9]+$')
+        && data.chatId == 'chat_' + data.uid
+        && data.phone is string && data.phone.size() <= 20 && data.phone.matches('^[0-9]*$')
+        && data.memberName is string && data.memberName.size() <= 32
+        && data.status is string && data.status in ['open', 'waiting_admin', 'resolved']
+        && data.lastMessage is string && data.lastMessage.size() <= 1000
+        && data.unreadAdminCount is number && data.unreadAdminCount >= 0 && data.unreadAdminCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportChatMessage(data, chatId, msgId) {
+      return data.keys().hasAll([
+          'chatId', 'id', 'uid', 'sender', 'text',
+          'attachmentUrl', 'attachmentName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'chatId', 'id', 'uid', 'sender', 'text',
+          'attachmentUrl', 'attachmentName', 'createdAt'
+        ])
+        && isValidChatId(data.chatId)
+        && data.chatId == chatId
+        && isValidRecordId(data.id)
+        && data.id == msgId
+        && data.uid is string && data.uid.size() >= 6 && data.uid.size() <= 12 && data.uid.matches('^[0-9]+$')
+        && data.chatId == 'chat_' + data.uid
+        && data.sender is string && data.sender in ['user', 'admin', 'system']
+        && data.text is string && data.text.size() <= 1000
+        && data.attachmentUrl is string && data.attachmentUrl.size() <= 200
+        && data.attachmentName is string && data.attachmentName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotificationEntry(data, phoneId, notifId) {
+      return data.keys().hasAll(['phone', 'id', 'title', 'body', 'dateKey', 'read', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'title', 'body', 'dateKey', 'read', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == notifId
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 80
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 400
+        && isValidDateKey(data.dateKey)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGameBetRecord(data, phoneId, betId) {
+      return data.keys().hasAll(['phone', 'id', 'category', 'betTab', 'gameName', 'period', 'betAmount', 'payoutAmount', 'netProfit', 'status', 'dateKey', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'category', 'betTab', 'gameName', 'period', 'betAmount', 'payoutAmount', 'netProfit', 'status', 'dateKey', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == betId
+        && data.category is string && data.category in ['lottery', 'video', 'Slot', 'Fish', 'sport', 'ChessCard']
+        && data.betTab is string && data.betTab in ['Lottery', 'Casino', 'Fishing', 'Rummy', 'Original', 'Slots', 'Sports']
+        && data.gameName is string && data.gameName.size() >= 2 && data.gameName.size() <= 48
+        && data.period is string && data.period.size() <= 40
+        && data.betAmount is number && data.betAmount > 0 && data.betAmount <= 100000000
+        && data.payoutAmount is number && data.payoutAmount >= 0 && data.payoutAmount <= 100000000
+        && data.netProfit is number && data.netProfit >= -100000000 && data.netProfit <= 100000000
+        && data.status is string && data.status in ['Win', 'Loss', 'Pending']
+        && isValidDateKey(data.dateKey)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGiftCouponRecord(data, phoneId, couponId) {
+      return data.keys().hasAll(['phone', 'id', 'code', 'title', 'amount', 'status', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'code', 'title', 'amount', 'status', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == couponId
+        && data.code is string && data.code.size() >= 4 && data.code.size() <= 40
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 64
+        && data.amount is number && data.amount >= 0 && data.amount <= 10000000
+        && data.status is string && data.status in ['Redeemed', 'Active', 'Expired']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDepositOrder(data, phoneId, orderNumber) {
+      return data.keys().hasAll(['phone', 'orderNumber', 'amount', 'channel', 'channelDisplay', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['phone', 'orderNumber', 'amount', 'channel', 'channelDisplay', 'status', 'createdAt', 'updatedAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidDepositOrderId(data.orderNumber)
+        && data.orderNumber == orderNumber
+        && data.amount is number
+        && data.amount >= 100
+        && data.amount <= 100000
+        && data.channel is string
+        && data.channel.size() >= 2
+        && data.channel.size() <= 24
+        && data.channel in ['UPI-QR', 'UPI x QR', 'E-Wallet', 'Paytm x QR', 'USDT-TRC20', 'USDT-BEP20']
+        && data.channelDisplay is string
+        && data.channelDisplay.size() >= 2
+        && data.channelDisplay.size() <= 48
+        && data.status is string
+        && data.status in ['Pending', 'Completed', 'Failed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWithdrawalOrder(data, phoneId, orderNumber) {
+      return data.keys().hasAll(['phone', 'orderNumber', 'amount', 'method', 'methodDisplay', 'status', 'utr', 'remarks', 'destinationMasked', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['phone', 'orderNumber', 'amount', 'method', 'methodDisplay', 'status', 'utr', 'remarks', 'destinationMasked', 'createdAt', 'updatedAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidWithdrawOrderId(data.orderNumber)
+        && data.orderNumber == orderNumber
+        && data.amount is number
+        && data.method is string
+        && data.method in ['BANK_CARD', 'UPI']
+        && ((data.method == 'BANK_CARD' && data.amount >= 110 && data.amount <= 10000000)
+          || (data.method == 'UPI' && data.amount >= 300 && data.amount <= 50000))
+        && data.methodDisplay is string
+        && data.methodDisplay.size() >= 2
+        && data.methodDisplay.size() <= 24
+        && data.status is string
+        && data.status in ['Pending', 'Processing', 'Completed', 'Rejected']
+        && data.utr is string
+        && data.utr.size() <= 36
+        && data.remarks is string
+        && data.remarks.size() <= 160
+        && data.destinationMasked is string
+        && data.destinationMasked.size() >= 3
+        && data.destinationMasked.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransactionEntry(data, phoneId, txId) {
+      return data.keys().hasAll(['phone', 'id', 'type', 'detail', 'amount', 'direction', 'remark', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'type', 'detail', 'amount', 'direction', 'remark', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == txId
+        && data.type is string
+        && data.type.size() >= 2
+        && data.type.size() <= 40
+        && data.detail is string
+        && data.detail.size() >= 2
+        && data.detail.size() <= 60
+        && data.amount is number
+        && data.amount >= 0
+        && data.amount <= 100000000
+        && data.direction is string
+        && data.direction in ['credit', 'debit']
+        && data.remark is string
+        && data.remark.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVipHistoryEntry(data, phoneId, recordId) {
+      return data.keys().hasAll(['phone', 'id', 'title', 'expChange', 'rewardAmount', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'title', 'expChange', 'rewardAmount', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == recordId
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 80
+        && data.expChange is number
+        && data.expChange >= -10000000000
+        && data.expChange <= 10000000000
+        && data.rewardAmount is number
+        && data.rewardAmount >= 0
+        && data.rewardAmount <= 100000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidInviteCodeIndex(data, code) {
+      return data.keys().hasAll(['code', 'ownerPhone', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['code', 'ownerPhone', 'ownerUid', 'createdAt'])
+        && isValidInviteCodeId(data.code)
+        && data.code == code
+        && isValidPhoneId(data.ownerPhone)
+        && isValidUidId(data.ownerUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWheelInviteCodeIndex(data, code) {
+      return data.keys().hasAll(['code', 'ownerPhone', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['code', 'ownerPhone', 'ownerUid', 'createdAt'])
+        && isValidWheelInviteCodeId(data.code)
+        && data.code == code
+        && isValidPhoneId(data.ownerPhone)
+        && isValidUidId(data.ownerUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSubordinateRecord(data, phoneId, subUid) {
+      return data.keys().hasAll([
+          'inviterPhone', 'subUid', 'subPhoneMasked', 'subMemberName', 'level',
+          'registeredDateKey', 'depositCount', 'depositAmount', 'firstDepositAmount',
+          'firstDepositDateKey', 'totalBet', 'commissionEarned', 'lastActivityDateKey',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inviterPhone', 'subUid', 'subPhoneMasked', 'subMemberName', 'level',
+          'registeredDateKey', 'depositCount', 'depositAmount', 'firstDepositAmount',
+          'firstDepositDateKey', 'totalBet', 'commissionEarned', 'lastActivityDateKey',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidPhoneId(data.inviterPhone)
+        && data.inviterPhone == phoneId
+        && isValidUidId(data.subUid)
+        && data.subUid == subUid
+        && data.subPhoneMasked is string && data.subPhoneMasked.size() >= 3 && data.subPhoneMasked.size() <= 24
+        && data.subMemberName is string && data.subMemberName.size() >= 3 && data.subMemberName.size() <= 24
+        && data.level is number && data.level >= 1 && data.level <= 6
+        && isValidDateKey(data.registeredDateKey)
+        && data.depositCount is number && data.depositCount >= 0 && data.depositCount <= 1000000
+        && data.depositAmount is number && data.depositAmount >= 0 && data.depositAmount <= 1000000000
+        && data.firstDepositAmount is number && data.firstDepositAmount >= 0 && data.firstDepositAmount <= 100000000
+        && data.firstDepositDateKey is string && (data.firstDepositDateKey == '' || isValidDateKey(data.firstDepositDateKey))
+        && data.totalBet is number && data.totalBet >= 0 && data.totalBet <= 10000000000
+        && data.commissionEarned is number && data.commissionEarned >= 0 && data.commissionEarned <= 100000000
+        && data.lastActivityDateKey is string && (data.lastActivityDateKey == '' || isValidDateKey(data.lastActivityDateKey))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendanceRecord(data, phoneId, recordId) {
+      return data.keys().hasAll(['phone', 'id', 'day', 'amount', 'dateKey', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'day', 'amount', 'dateKey', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == recordId
+        && data.day is number && data.day >= 1 && data.day <= 7
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000
+        && isValidDateKey(data.dateKey)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWheelRecord(data, phoneId, recordId) {
+      return data.keys().hasAll(['phone', 'id', 'cycleId', 'memberName', 'amount', 'source', 'createdAt'])
+        && data.keys().hasOnly(['phone', 'id', 'cycleId', 'memberName', 'amount', 'source', 'createdAt'])
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && isValidRecordId(data.id)
+        && data.id == recordId
+        && data.cycleId is string && data.cycleId.size() >= 4 && data.cycleId.size() <= 40 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.memberName is string && data.memberName.size() >= 3 && data.memberName.size() <= 24
+        && data.amount is number && data.amount >= 0 && data.amount <= 500
+        && data.source is string && data.source in ['gift_box', 'free_spin', 'invite_spin']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWheelReferral(data, phoneId, subUid) {
+      return data.keys().hasAll([
+          'inviterPhone', 'subUid', 'subPhone', 'subMemberName', 'cycleId',
+          'depositTotal', 'betTotal', 'qualified', 'spinAwarded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inviterPhone', 'subUid', 'subPhone', 'subMemberName', 'cycleId',
+          'depositTotal', 'betTotal', 'qualified', 'spinAwarded', 'createdAt', 'updatedAt'
+        ])
+        && isValidPhoneId(data.inviterPhone)
+        && data.inviterPhone == phoneId
+        && isValidUidId(data.subUid)
+        && data.subUid == subUid
+        && isValidPhoneId(data.subPhone)
+        && data.subMemberName is string && data.subMemberName.size() >= 3 && data.subMemberName.size() <= 24
+        && data.cycleId is string && data.cycleId.size() >= 4 && data.cycleId.size() <= 40 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.depositTotal is number && data.depositTotal >= 0 && data.depositTotal <= 1000000000
+        && data.betTotal is number && data.betTotal >= 0 && data.betTotal <= 10000000000
+        && data.qualified is bool
+        && data.spinAwarded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWheelCashout(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'phone', 'uid', 'memberName', 'cycleId', 'amount',
+          'status', 'rejectReason', 'approvedAtMs', 'completeAfterMs',
+          'credited', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'phone', 'uid', 'memberName', 'cycleId', 'amount',
+          'status', 'rejectReason', 'approvedAtMs', 'completeAfterMs',
+          'credited', 'createdAt', 'updatedAt'
+        ])
+        && isValidRecordId(data.id)
+        && data.id == orderId
+        && isValidPhoneId(data.phone)
+        && isValidUidId(data.uid)
+        && data.memberName is string && data.memberName.size() >= 3 && data.memberName.size() <= 24
+        && data.cycleId is string && data.cycleId.size() >= 4 && data.cycleId.size() <= 40 && data.cycleId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.amount is number && data.amount == 500
+        && data.status is string && data.status in ['Pending', 'Processing', 'Success', 'Rejected']
+        && data.rejectReason is string && data.rejectReason.size() <= 200
+        && data.approvedAtMs is number && data.approvedAtMs >= 0 && data.approvedAtMs <= 9999999999999
+        && data.completeAfterMs is number && data.completeAfterMs >= 0 && data.completeAfterMs <= 9999999999999
+        && data.credited is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWinGoRoundId(roundId) {
+      return roundId is string
+        && roundId.size() >= 18
+        && roundId.size() <= 28
+        && roundId.matches('^(30s|1m|3m|5m)_[0-9]{15,20}$');
+    }
+
+    function isValidWinGoOrderId(orderNumber) {
+      return orderNumber is string
+        && orderNumber.size() >= 21
+        && orderNumber.size() <= 34
+        && orderNumber.matches('^W[0-9]{20,33}$');
+    }
+
+    function isValidWinGoColorsList(colors, allowEmpty) {
+      return colors is list
+        && colors.size() <= 2
+        && (
+          (allowEmpty && colors.size() == 0)
+          || (
+            colors.size() == 1
+            && colors[0] is string
+            && colors[0] in ['Green', 'Red', 'Violet']
+          )
+          || (
+            colors.size() == 2
+            && colors[0] is string && colors[0] in ['Green', 'Red', 'Violet']
+            && colors[1] is string && colors[1] in ['Green', 'Red', 'Violet']
+          )
+        );
+    }
+
+    function isValidWinGoRound(data, roundId) {
+      return data.keys().hasAll([
+          'id', 'interval', 'period', 'number', 'colors', 'size', 'settledAtMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'interval', 'period', 'number', 'colors', 'size', 'settledAtMs', 'createdAt'
+        ])
+        && isValidWinGoRoundId(data.id)
+        && data.id == roundId
+        && data.interval is string && data.interval in ['30s', '1m', '3m', '5m']
+        && data.period is string && data.period.size() >= 15 && data.period.size() <= 20 && data.period.matches('^[0-9]+$')
+        && data.number is number && data.number >= 0 && data.number <= 9
+        && isValidWinGoColorsList(data.colors, false)
+        && data.size is string && data.size in ['Big', 'Small']
+        && data.settledAtMs is number && data.settledAtMs >= 0 && data.settledAtMs <= 9999999999999
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWinGoIntervalId(intervalId) {
+      return intervalId is string && intervalId in ['30s', '1m', '3m', '5m'];
+    }
+
+    function isValidWinGoHistoryEntry(entry, intervalId) {
+      return entry is map
+        && entry.keys().hasAll(['period', 'interval', 'number', 'colors', 'size', 'settledAtMs'])
+        && entry.keys().hasOnly(['period', 'interval', 'number', 'colors', 'size', 'settledAtMs'])
+        && entry.interval is string && entry.interval == intervalId
+        && entry.period is string && entry.period.size() >= 15 && entry.period.size() <= 20 && entry.period.matches('^[0-9]+$')
+        && entry.number is number && entry.number >= 0 && entry.number <= 9
+        && isValidWinGoColorsList(entry.colors, false)
+        && entry.size is string && entry.size in ['Big', 'Small']
+        && entry.settledAtMs is number && entry.settledAtMs >= 0 && entry.settledAtMs <= 9999999999999;
+    }
+
+    function isValidWinGoHistoryDoc(data, intervalId) {
+      return data.keys().hasAll(['interval', 'rounds', 'updatedAt'])
+        && data.keys().hasOnly(['interval', 'rounds', 'updatedAt'])
+        && isValidWinGoIntervalId(data.interval)
+        && data.interval == intervalId
+        && data.rounds is list
+        && data.rounds.size() <= 50
+        && (data.rounds.size() == 0 || isValidWinGoHistoryEntry(data.rounds[0], intervalId))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWinGoBet(data, phoneId, orderNumber) {
+      return data.keys().hasAll([
+          'orderNumber', 'phone', 'interval', 'intervalLabel', 'period',
+          'betType', 'selection', 'unitAmount', 'quantity', 'purchaseAmount',
+          'tax', 'amountAfterTax', 'status', 'resultNumber', 'resultColors',
+          'resultSize', 'payoutAmount', 'netProfit', 'orderTime', 'createdAtMs',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'phone', 'interval', 'intervalLabel', 'period',
+          'betType', 'selection', 'unitAmount', 'quantity', 'purchaseAmount',
+          'tax', 'amountAfterTax', 'status', 'resultNumber', 'resultColors',
+          'resultSize', 'payoutAmount', 'netProfit', 'orderTime', 'createdAtMs',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidWinGoOrderId(data.orderNumber)
+        && data.orderNumber == orderNumber
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && data.interval is string && data.interval in ['30s', '1m', '3m', '5m']
+        && data.intervalLabel is string && data.intervalLabel.size() >= 5 && data.intervalLabel.size() <= 24
+        && data.period is string && data.period.size() >= 15 && data.period.size() <= 20 && data.period.matches('^[0-9]+$')
+        && data.betType is string && data.betType in ['color', 'number', 'size']
+        && data.selection is string && data.selection.size() >= 1 && data.selection.size() <= 12
+        && data.unitAmount is number && data.unitAmount in [1, 10, 100, 1000]
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 10000
+        && data.purchaseAmount is number && data.purchaseAmount > 0 && data.purchaseAmount <= 10000000
+        && data.tax is number && data.tax >= 0 && data.tax <= 1000000
+        && data.amountAfterTax is number && data.amountAfterTax >= 0 && data.amountAfterTax <= 10000000
+        && data.status is string && data.status in ['Pending', 'Success', 'Lose']
+        && data.resultNumber is number && data.resultNumber >= -1 && data.resultNumber <= 9
+        && isValidWinGoColorsList(data.resultColors, true)
+        && data.resultSize is string && data.resultSize in ['', 'Big', 'Small']
+        && data.payoutAmount is number && data.payoutAmount >= 0 && data.payoutAmount <= 100000000
+        && data.netProfit is number && data.netProfit >= -10000000 && data.netProfit <= 100000000
+        && data.orderTime is string && data.orderTime.size() >= 10 && data.orderTime.size() <= 32
+        && data.createdAtMs is number && data.createdAtMs >= 0 && data.createdAtMs <= 9999999999999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRebateRecord(data, phoneId, recordId) {
+      return data.keys().hasAll([
+          'id', 'phone', 'category', 'bettingRebate', 'rebateRate',
+          'rebateAmount', 'status', 'createdAtStr', 'createdAtMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'phone', 'category', 'bettingRebate', 'rebateRate',
+          'rebateAmount', 'status', 'createdAtStr', 'createdAtMs', 'createdAt'
+        ])
+        && isValidRecordId(data.id)
+        && data.id == recordId
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && data.category is string && data.category in ['Lottery', 'Casino', 'Rummy', 'Slots']
+        && data.bettingRebate is number && data.bettingRebate > 0 && data.bettingRebate <= 10000000000
+        && data.rebateRate is number && data.rebateRate == 0.05
+        && data.rebateAmount is number && data.rebateAmount >= 0.10 && data.rebateAmount <= 10000000
+        && data.status is string && data.status == 'Completed'
+        && data.createdAtStr is string && data.createdAtStr.size() >= 10 && data.createdAtStr.size() <= 32
+        && data.createdAtMs is number && data.createdAtMs >= 0 && data.createdAtMs <= 9999999999999
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAviatorBet(data, phoneId, betId) {
+      return data.keys().hasAll([
+          'id', 'phone', 'roundId', 'panel', 'betAmount', 'cashoutMultiplier',
+          'crashMultiplier', 'payoutAmount', 'status', 'serverSeed', 'sha256Hash',
+          'timeStr', 'dateStr', 'createdAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'phone', 'roundId', 'panel', 'betAmount', 'cashoutMultiplier',
+          'crashMultiplier', 'payoutAmount', 'status', 'serverSeed', 'sha256Hash',
+          'timeStr', 'dateStr', 'createdAtMs', 'createdAt', 'updatedAt'
+        ])
+        && isValidRecordId(data.id)
+        && data.id == betId
+        && isValidPhoneId(data.phone)
+        && data.phone == phoneId
+        && data.roundId is string && data.roundId.size() >= 4 && data.roundId.size() <= 24 && data.roundId.matches('^[0-9]+$')
+        && data.panel is number && data.panel in [1, 2]
+        && data.betAmount is number && data.betAmount >= 10 && data.betAmount <= 100000
+        && data.cashoutMultiplier is number && data.cashoutMultiplier >= 0 && data.cashoutMultiplier <= 10000
+        && data.crashMultiplier is number && data.crashMultiplier >= 0 && data.crashMultiplier <= 10000
+        && data.payoutAmount is number && data.payoutAmount >= 0 && data.payoutAmount <= 100000000
+        && data.status is string && data.status in ['Active', 'CashedOut', 'Lost', 'Cancelled']
+        && data.serverSeed is string && data.serverSeed.size() <= 80
+        && data.sha256Hash is string && data.sha256Hash.size() <= 80
+        && data.timeStr is string && data.timeStr.size() >= 4 && data.timeStr.size() <= 24
+        && data.dateStr is string && data.dateStr.size() >= 4 && data.dateStr.size() <= 24
+        && data.createdAtMs is number && data.createdAtMs >= 0 && data.createdAtMs <= 9999999999999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAviatorHistoryId(docId) {
+      return docId is string && docId in ['main', 'spribe'];
+    }
+
+    function isValidAviatorHistoryEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['roundId', 'crashPoint', 'timeStr', 'crashedAtMs'])
+        && entry.keys().hasOnly(['roundId', 'crashPoint', 'timeStr', 'crashedAtMs'])
+        && entry.roundId is string && entry.roundId.size() >= 4 && entry.roundId.size() <= 24 && entry.roundId.matches('^[0-9]+$')
+        && entry.crashPoint is number && entry.crashPoint >= 1 && entry.crashPoint <= 10000
+        && entry.timeStr is string && entry.timeStr.size() >= 4 && entry.timeStr.size() <= 24
+        && entry.crashedAtMs is number && entry.crashedAtMs >= 0 && entry.crashedAtMs <= 9999999999999;
+    }
+
+    function isValidAviatorHistoryDoc(data, docId) {
+      return data.keys().hasAll(['id', 'rounds', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'rounds', 'updatedAt'])
+        && isValidAviatorHistoryId(data.id)
+        && data.id == docId
+        && data.rounds is list
+        && data.rounds.size() <= 40
+        && (data.rounds.size() == 0 || isValidAviatorHistoryEntry(data.rounds[0]))
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection validation document
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Immutable 24/7 Server-Authoritative WinGo RNS Settled Rounds
+    match /wingo_rounds/{roundId} {
+      allow get: if isValidWinGoRoundId(roundId);
+      allow list: if false;
+      allow create: if isValidWinGoRoundId(roundId)
+        && isValidWinGoRound(incoming(), roundId)
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Rolling Real-Only WinGo History (max 50 completed rounds per interval)
+    match /wingo_history/{intervalId} {
+      allow get: if isValidWinGoIntervalId(intervalId);
+      allow list: if false;
+      allow create: if isValidWinGoIntervalId(intervalId)
+        && isValidWinGoHistoryDoc(incoming(), intervalId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidWinGoIntervalId(intervalId)
+        && isValidWinGoHistoryDoc(incoming(), intervalId)
+        && incoming().interval == existing().interval
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rounds', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Rolling Real-Only Aviator History (strictly capped at max 40 completed rounds; older records auto-pruned)
+    match /aviator_history/{docId} {
+      allow get: if isValidAviatorHistoryId(docId);
+      allow list: if false;
+      allow create: if isValidAviatorHistoryId(docId)
+        && isValidAviatorHistoryDoc(incoming(), docId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidAviatorHistoryId(docId)
+        && isValidAviatorHistoryDoc(incoming(), docId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rounds', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Immutable global payment uniqueness locks (Bank Card & UPI)
+    match /payment_locks/{lockId} {
+      allow get: if isValidLockId(lockId);
+      allow list: if false;
+      allow create: if isValidLockId(lockId)
+        && isValidPaymentLock(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/accounts/$(incoming().ownerPhone));
+      allow update, delete: if false;
+    }
+
+    // Immutable agency invitation code lookup index
+    match /invite_codes/{code} {
+      allow get: if isValidInviteCodeId(code);
+      allow list: if false;
+      allow create: if isValidInviteCodeId(code)
+        && isValidInviteCodeIndex(incoming(), code)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/accounts/$(incoming().ownerPhone));
+      allow update, delete: if false;
+    }
+
+    // Immutable Invite Wheel referral code lookup index (separate from Promotion)
+    match /wheel_invite_codes/{code} {
+      allow get: if isValidWheelInviteCodeId(code);
+      allow list: if false;
+      allow create: if isValidWheelInviteCodeId(code)
+        && isValidWheelInviteCodeIndex(incoming(), code)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/accounts/$(incoming().ownerPhone));
+      allow update, delete: if false;
+    }
+
+    // Top-level Wheel Cashouts collection for Admin Panel approval/rejection
+    match /wheel_cashouts/{orderId} {
+      allow get: if isValidRecordId(orderId);
+      allow list: if false;
+      allow create: if isValidRecordId(orderId)
+        && isValidWheelCashout(incoming(), orderId)
+        && incoming().status == 'Pending'
+        && incoming().credited == false
+        && incoming().approvedAtMs == 0
+        && incoming().completeAfterMs == 0
+        && incoming().rejectReason == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/accounts/$(incoming().phone));
+      allow update: if isValidRecordId(orderId)
+        && isValidWheelCashout(incoming(), orderId)
+        && existing().status in ['Pending', 'Processing']
+        && existing().credited == false
+        && incoming().id == existing().id
+        && incoming().phone == existing().phone
+        && incoming().uid == existing().uid
+        && incoming().memberName == existing().memberName
+        && incoming().cycleId == existing().cycleId
+        && incoming().amount == existing().amount
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'rejectReason', 'approvedAtMs', 'completeAfterMs', 'credited', 'updatedAt'
+        ])
+        && (
+          // Transition 1: Admin approves Pending -> Processing (10-min window, not yet credited)
+          (
+            existing().status == 'Pending'
+            && incoming().status == 'Processing'
+            && incoming().credited == false
+            && incoming().rejectReason == ''
+            && incoming().approvedAtMs > 0
+            && incoming().completeAfterMs >= incoming().approvedAtMs + 600000
+          )
+          // Transition 2: Admin rejects Pending or Processing -> Rejected with reason
+          || (
+            incoming().status == 'Rejected'
+            && incoming().credited == false
+            && incoming().rejectReason.size() >= 3
+          )
+          // Transition 3: Auto-complete Processing -> Success after 10-minute window
+          || (
+            existing().status == 'Processing'
+            && incoming().status == 'Success'
+            && incoming().credited == true
+            && incoming().approvedAtMs == existing().approvedAtMs
+            && incoming().completeAfterMs == existing().completeAfterMs
+          )
+        );
+      allow delete: if false;
+    }
+
+    // Top-level Feedback collection for future Admin Panel feedback section
+    match /feedbacks/{feedbackId} {
+      allow get: if isValidRecordId(feedbackId);
+      allow list: if false;
+      allow create: if isValidRecordId(feedbackId)
+        && isValidFeedbackEntry(incoming(), feedbackId)
+        && incoming().status == 'unread'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/accounts/$(incoming().phone));
+      allow update, delete: if false;
+    }
+
+    // Top-level Self Service Work Orders collection for future Admin Panel
+    match /support_work_orders/{workOrderId} {
+      allow get: if isValidRecordId(workOrderId);
+      allow list: if false;
+      allow create: if isValidRecordId(workOrderId)
+        && isValidWorkOrderEntry(incoming(), workOrderId)
+        && incoming().status == 'Pending Review'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().phone == '' || exists(/databases/$(database)/documents/accounts/$(incoming().phone)));
+      allow update, delete: if false;
+    }
+
+    // Top-level Online Service Live Chat sessions (keyed by chat_<uid>) for future Admin Panel
+    match /support_chats/{chatId} {
+      allow get: if isValidChatId(chatId);
+      allow list: if false;
+      allow create: if isValidChatId(chatId)
+        && isValidSupportChatSession(incoming(), chatId)
+        && incoming().status == 'waiting_admin'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidChatId(chatId)
+        && isValidSupportChatSession(incoming(), chatId)
+        && existing().status != 'resolved'
+        && incoming().chatId == existing().chatId
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastMessage', 'status', 'unreadAdminCount', 'phone', 'memberName', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow get: if isValidChatId(chatId) && isValidRecordId(msgId);
+        allow list: if isValidChatId(chatId) && resource.data.chatId == chatId;
+        allow create: if isValidChatId(chatId)
+          && isValidRecordId(msgId)
+          && isValidSupportChatMessage(incoming(), chatId, msgId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/support_chats/$(chatId));
+        allow update, delete: if false;
+      }
+    }
+
+    // User accounts keyed by phone number
+    match /accounts/{phoneId} {
+      allow get: if isValidPhoneId(phoneId);
+      allow list: if false;
+      allow create: if isValidPhoneId(phoneId)
+        && isValidUserAccount(incoming(), phoneId)
+        && (!('balance' in incoming()) || incoming().balance == 0)
+        && (!('requiredBet' in incoming()) || incoming().requiredBet == 0)
+        && (!('vipLevel' in incoming()) || incoming().vipLevel == 0)
+        && (!('vipExp' in incoming()) || incoming().vipExp == 0)
+        && (!('wheelAmount' in incoming()) || incoming().wheelAmount == 0)
+        && (!('wheelBoxOpened' in incoming()) || incoming().wheelBoxOpened == false)
+        && (!('wheelSpinsAvailable' in incoming()) || incoming().wheelSpinsAvailable == 0)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidPhoneId(phoneId)
+        && isValidAccountBase(incoming(), phoneId)
+        && incoming().phone == existing().phone
+        && incoming().countryCode == existing().countryCode
+        && incoming().inviteCode == existing().inviteCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        // Immutable once bound: Bank Card, UPI, referrerPhone, and wheelReferrerPhone cannot be modified after set
+        && (!('bankCard' in existing()) || existing().bankCard == null || incoming().bankCard == existing().bankCard)
+        && (!('upiAccount' in existing()) || existing().upiAccount == null || incoming().upiAccount == existing().upiAccount)
+        && (!('referrerPhone' in existing()) || incoming().referrerPhone == existing().referrerPhone)
+        && (!('wheelReferrerPhone' in existing()) || incoming().wheelReferrerPhone == existing().wheelReferrerPhone)
+        && isValidAccountUpdateAction(incoming(), existing());
+      allow delete: if false;
+
+      // Subcollection: Per-user Work Orders for Progress Query
+      match /work_orders/{workOrderId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(workOrderId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(workOrderId)
+          && isValidWorkOrderEntry(incoming(), workOrderId)
+          && incoming().phone == phoneId
+          && incoming().status == 'Pending Review'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: User Notifications (today's notifications shown on Notification tab)
+      match /notifications/{notifId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(notifId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(notifId)
+          && isValidNotificationEntry(incoming(), phoneId, notifId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Real Settled Game Bets (Game History & Game Statistics)
+      match /bets/{betId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(betId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(betId)
+          && isValidGameBetRecord(incoming(), phoneId, betId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Redeemed Gift Cards / Top-Up Coupons
+      match /gift_coupons/{couponId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(couponId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(couponId)
+          && isValidGiftCouponRecord(incoming(), phoneId, couponId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: User Deposit Orders
+      match /deposits/{orderNumber} {
+        allow get: if isValidPhoneId(phoneId) && isValidDepositOrderId(orderNumber);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidDepositOrderId(orderNumber)
+          && isValidDepositOrder(incoming(), phoneId, orderNumber)
+          && incoming().status == 'Pending'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidDepositOrderId(orderNumber)
+          && isValidDepositOrder(incoming(), phoneId, orderNumber)
+          && existing().status == 'Pending'
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && incoming().phone == existing().phone
+          && incoming().orderNumber == existing().orderNumber
+          && incoming().amount == existing().amount
+          && incoming().channel == existing().channel
+          && incoming().channelDisplay == existing().channelDisplay
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      // Subcollection: User Withdrawal Orders
+      match /withdrawals/{orderNumber} {
+        allow get: if isValidPhoneId(phoneId) && isValidWithdrawOrderId(orderNumber);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidWithdrawOrderId(orderNumber)
+          && isValidWithdrawalOrder(incoming(), phoneId, orderNumber)
+          && incoming().status == 'Pending'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidWithdrawOrderId(orderNumber)
+          && isValidWithdrawalOrder(incoming(), phoneId, orderNumber)
+          && existing().status in ['Pending', 'Processing']
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'utr', 'remarks', 'updatedAt'])
+          && incoming().phone == existing().phone
+          && incoming().orderNumber == existing().orderNumber
+          && incoming().amount == existing().amount
+          && incoming().method == existing().method
+          && incoming().methodDisplay == existing().methodDisplay
+          && incoming().destinationMasked == existing().destinationMasked
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      // Subcollection: Append-only Transaction History
+      match /transactions/{txId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(txId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(txId)
+          && isValidTransactionEntry(incoming(), phoneId, txId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Append-only VIP History
+      match /vip_history/{recordId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(recordId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(recordId)
+          && isValidVipHistoryEntry(incoming(), phoneId, recordId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Promotion Subordinates (Direct Level 1 & Team Levels 2-6)
+      match /subordinates/{subUid} {
+        allow get: if isValidPhoneId(phoneId) && isValidUidId(subUid);
+        allow list: if isValidPhoneId(phoneId) && resource.data.inviterPhone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidUidId(subUid)
+          && isValidSubordinateRecord(incoming(), phoneId, subUid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidUidId(subUid)
+          && isValidSubordinateRecord(incoming(), phoneId, subUid)
+          && incoming().inviterPhone == existing().inviterPhone
+          && incoming().subUid == existing().subUid
+          && incoming().subPhoneMasked == existing().subPhoneMasked
+          && incoming().subMemberName == existing().subMemberName
+          && incoming().level == existing().level
+          && incoming().registeredDateKey == existing().registeredDateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'depositCount', 'depositAmount', 'firstDepositAmount',
+            'firstDepositDateKey', 'totalBet', 'commissionEarned',
+            'lastActivityDateKey', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow delete: if false;
+      }
+
+      // Subcollection: Append-only Daily Attendance History
+      match /attendance_history/{recordId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(recordId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(recordId)
+          && isValidAttendanceRecord(incoming(), phoneId, recordId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Append-only Invite Wheel Spin & Gift Reveal Records
+      match /wheel_records/{recordId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(recordId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(recordId)
+          && isValidWheelRecord(incoming(), phoneId, recordId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Invite Wheel Dedicated Referrals (Separate from Promotion)
+      match /wheel_referrals/{subUid} {
+        allow get: if isValidPhoneId(phoneId) && isValidUidId(subUid);
+        allow list: if isValidPhoneId(phoneId) && resource.data.inviterPhone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidUidId(subUid)
+          && isValidWheelReferral(incoming(), phoneId, subUid)
+          && incoming().qualified == false
+          && incoming().spinAwarded == false
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidUidId(subUid)
+          && isValidWheelReferral(incoming(), phoneId, subUid)
+          && incoming().inviterPhone == existing().inviterPhone
+          && incoming().subUid == existing().subUid
+          && incoming().subPhone == existing().subPhone
+          && incoming().subMemberName == existing().subMemberName
+          && incoming().cycleId == existing().cycleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (!existing().spinAwarded || incoming().spinAwarded == true)
+          && (!incoming().qualified || (incoming().depositTotal >= 200 && incoming().betTotal >= 600))
+          && (!incoming().spinAwarded || incoming().qualified == true)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'depositTotal', 'betTotal', 'qualified', 'spinAwarded', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow delete: if false;
+      }
+
+      // Subcollection: Per-user Wheel Cash Out History (Terminal state locking on Success / Rejected)
+      match /wheel_cashouts/{orderId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(orderId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(orderId)
+          && isValidWheelCashout(incoming(), orderId)
+          && incoming().phone == phoneId
+          && incoming().status == 'Pending'
+          && incoming().credited == false
+          && incoming().approvedAtMs == 0
+          && incoming().completeAfterMs == 0
+          && incoming().rejectReason == ''
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidRecordId(orderId)
+          && isValidWheelCashout(incoming(), orderId)
+          && incoming().phone == phoneId
+          && existing().status in ['Pending', 'Processing']
+          && existing().credited == false
+          && incoming().id == existing().id
+          && incoming().phone == existing().phone
+          && incoming().uid == existing().uid
+          && incoming().memberName == existing().memberName
+          && incoming().cycleId == existing().cycleId
+          && incoming().amount == existing().amount
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'rejectReason', 'approvedAtMs', 'completeAfterMs', 'credited', 'updatedAt'
+          ])
+          && (
+            (
+              existing().status == 'Pending'
+              && incoming().status == 'Processing'
+              && incoming().credited == false
+              && incoming().rejectReason == ''
+              && incoming().approvedAtMs > 0
+              && incoming().completeAfterMs >= incoming().approvedAtMs + 600000
+            )
+            || (
+              incoming().status == 'Rejected'
+              && incoming().credited == false
+              && incoming().rejectReason.size() >= 3
+            )
+            || (
+              existing().status == 'Processing'
+              && incoming().status == 'Success'
+              && incoming().credited == true
+              && incoming().approvedAtMs == existing().approvedAtMs
+              && incoming().completeAfterMs == existing().completeAfterMs
+            )
+          );
+        allow delete: if false;
+      }
+
+      // Subcollection: Per-user WinGo Orders (W-prefixed orderNumber, terminal settlement locking)
+      match /wingo_bets/{orderNumber} {
+        allow get: if isValidPhoneId(phoneId) && isValidWinGoOrderId(orderNumber);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidWinGoOrderId(orderNumber)
+          && isValidWinGoBet(incoming(), phoneId, orderNumber)
+          && incoming().status == 'Pending'
+          && incoming().resultNumber == -1
+          && incoming().resultSize == ''
+          && incoming().payoutAmount == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidWinGoOrderId(orderNumber)
+          && isValidWinGoBet(incoming(), phoneId, orderNumber)
+          && existing().status == 'Pending'
+          && incoming().status in ['Success', 'Lose']
+          && incoming().orderNumber == existing().orderNumber
+          && incoming().phone == existing().phone
+          && incoming().interval == existing().interval
+          && incoming().period == existing().period
+          && incoming().betType == existing().betType
+          && incoming().selection == existing().selection
+          && incoming().purchaseAmount == existing().purchaseAmount
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'resultNumber', 'resultColors', 'resultSize',
+            'payoutAmount', 'netProfit', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow delete: if false;
+      }
+
+      // Subcollection: Append-only One-Click Betting Rebate Claim History
+      match /rebate_history/{recordId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(recordId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(recordId)
+          && isValidRebateRecord(incoming(), phoneId, recordId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update, delete: if false;
+      }
+
+      // Subcollection: Per-user Aviator Provably Fair Bets (Terminal state locking)
+      match /aviator_bets/{betId} {
+        allow get: if isValidPhoneId(phoneId) && isValidRecordId(betId);
+        allow list: if isValidPhoneId(phoneId) && resource.data.phone == phoneId;
+        allow create: if isValidPhoneId(phoneId)
+          && isValidRecordId(betId)
+          && isValidAviatorBet(incoming(), phoneId, betId)
+          && incoming().status == 'Active'
+          && incoming().cashoutMultiplier == 0
+          && incoming().crashMultiplier == 0
+          && incoming().payoutAmount == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow update: if isValidPhoneId(phoneId)
+          && isValidRecordId(betId)
+          && isValidAviatorBet(incoming(), phoneId, betId)
+          && existing().status == 'Active'
+          && incoming().status in ['CashedOut', 'Lost', 'Cancelled']
+          && incoming().id == existing().id
+          && incoming().phone == existing().phone
+          && incoming().roundId == existing().roundId
+          && incoming().panel == existing().panel
+          && incoming().betAmount == existing().betAmount
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'cashoutMultiplier', 'crashMultiplier', 'payoutAmount',
+            'serverSeed', 'sha256Hash', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/accounts/$(phoneId));
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,1848 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Phone-based user account with wallet balance, required bet turnover, VIP level/EXP, profile settings, daily withdrawal limits, and immutable bound Bank Card / UPI payment methods.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "User phone number digits (also used as document ID).",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "International dialing prefix such as +91.",
+          "minLength": 2,
+          "maxLength": 6,
+          "pattern": "^\\+[0-9]{1,5}$"
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the user password.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Optional invitation code entered during registration.",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Unique 8-digit player UID.",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "description": "Member display nickname.",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\- ]+$"
+        },
+        "avatarId": {
+          "type": "string",
+          "description": "Selected avatar identifier.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred UI language code.",
+          "enum": ["en", "hi"]
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current wallet balance in INR (>= 0)."
+        },
+        "requiredBet": {
+          "type": "number",
+          "description": "Remaining turnover required before withdrawal."
+        },
+        "agencyInviteCode": {
+          "type": "string",
+          "description": "Unique agency invitation code.",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "vipLevel": {
+          "type": "number",
+          "description": "Current VIP tier (0 to 10)."
+        },
+        "vipExp": {
+          "type": "number",
+          "description": "Accumulated valid VIP experience points (1 EXP = 1 INR valid bet)."
+        },
+        "vipMaintenanceExp": {
+          "type": "number",
+          "description": "Maintenance EXP accumulated in the current 30-day cycle."
+        },
+        "vipLastPromotionDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD date of last VIP level upgrade (max 1 upgrade per day).",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "vipLastLevelChangeIso": {
+          "type": "string",
+          "description": "ISO timestamp of last VIP level change for 30-day maintenance check.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "claimedLevelRewards": {
+          "type": "array",
+          "description": "List of VIP level numbers (1-10) whose one-time level-up bonus has been claimed."
+        },
+        "claimedMonthlyRewardMonth": {
+          "type": "string",
+          "description": "YYYY-MM string of the last month a VIP monthly reward was claimed.",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "dailyWithdrawCount": {
+          "type": "number",
+          "description": "Number of withdrawals submitted today (max 3)."
+        },
+        "dailyWithdrawDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD date key for daily withdrawal count.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "bankCard": {
+          "type": "object",
+          "description": "Immutable bound bank card details once bound."
+        },
+        "upiAccount": {
+          "type": "object",
+          "description": "Immutable bound UPI account details once bound."
+        },
+        "referrerPhone": {
+          "type": "string",
+          "description": "Immutable phone ID of the direct inviter (empty if none).",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^[0-9]*$"
+        },
+        "claimedInvitationTiers": {
+          "type": "array",
+          "description": "List of claimed invitation bonus tier numbers (1-10)."
+        },
+        "attendanceStreak": {
+          "type": "number",
+          "description": "Current consecutive daily attendance streak (0 to 7)."
+        },
+        "lastAttendanceDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD IST date of latest attendance check-in.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "attendanceTotalBonus": {
+          "type": "number",
+          "description": "Cumulative attendance bonus earned in INR."
+        },
+        "wheelReferrerPhone": {
+          "type": "string",
+          "description": "Immutable phone ID of the inviter who referred this user specifically via an Invite Wheel link (empty if registered via Promotion or organically).",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^[0-9]*$"
+        },
+        "wheelCycleId": {
+          "type": "string",
+          "description": "Active Invite Wheel cycle identifier.",
+          "minLength": 0,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "wheelBoxOpened": {
+          "type": "boolean",
+          "description": "Whether the user has opened their initial gift box in the current Invite Wheel cycle."
+        },
+        "wheelSelectedBoxIndex": {
+          "type": "number",
+          "description": "Index (0-3) of the gift box chosen by the user, or -1 if unopened."
+        },
+        "wheelBoxAmounts": {
+          "type": "array",
+          "description": "Bounded 4-item list of INR amounts revealed for the 4 gift boxes in the current cycle."
+        },
+        "wheelAmount": {
+          "type": "number",
+          "description": "Current accumulated Invite Wheel reward amount in INR (0 to 500)."
+        },
+        "wheelSpinsAvailable": {
+          "type": "number",
+          "description": "Remaining available spins in the current Invite Wheel cycle."
+        },
+        "wheelFreeSpinUsedToday": {
+          "type": "string",
+          "description": "YYYY-MM-DD IST date key when daily free spin was last granted.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "wheelCycleStartedAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds when the current Invite Wheel cycle began."
+        },
+        "wheelCycleExpiresAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds (72 hours from start) when the current Invite Wheel cycle expires."
+        },
+        "wheelLastActivityAtMs": {
+          "type": "number",
+          "description": "Epoch milliseconds of the latest wheel progress activity for the 24-hour restart rule."
+        },
+        "wheelQualifiedInvites": {
+          "type": "number",
+          "description": "Number of qualified Invite Wheel referrals (deposited >= 200 INR and >= 3x turnover = 600 INR) in the current cycle."
+        },
+        "wheelSpinsUsedInCycle": {
+          "type": "number",
+          "description": "Total number of spins executed in the current Invite Wheel cycle."
+        },
+        "rebatePendingLotteryBet": {
+          "type": "number",
+          "description": "Unclaimed valid Lottery betting turnover eligible for real-time 0.05% rebate (resets to 0 on claim)."
+        },
+        "rebatePendingCasinoBet": {
+          "type": "number",
+          "description": "Unclaimed valid Casino betting turnover eligible for real-time 0.05% rebate (resets to 0 on claim)."
+        },
+        "rebatePendingRummyBet": {
+          "type": "number",
+          "description": "Unclaimed valid Rummy betting turnover eligible for real-time 0.05% rebate (resets to 0 on claim)."
+        },
+        "rebatePendingSlotsBet": {
+          "type": "number",
+          "description": "Unclaimed valid Slots betting turnover eligible for real-time 0.05% rebate (resets to 0 on claim)."
+        },
+        "rebateTodayClaimed": {
+          "type": "number",
+          "description": "Total betting rebate amount claimed today (IST) in INR."
+        },
+        "rebateTodayDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD IST date key for rebateTodayClaimed.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "rebateTotalClaimed": {
+          "type": "number",
+          "description": "Lifetime total betting rebate claimed in INR."
+        },
+        "firstDepositBonusClaimed": {
+          "type": "boolean",
+          "description": "Whether this account has permanently claimed its one-time Extra First Deposit Bonus."
+        },
+        "firstDepositBonusClaimedTier": {
+          "type": "number",
+          "description": "Exact qualifying single deposit tier amount claimed (0 if unclaimed, or 200/5000/10000/50000/100000)."
+        },
+        "firstDepositBonusClaimedAmount": {
+          "type": "number",
+          "description": "One-time First Deposit Bonus amount credited in INR (0 to 800)."
+        },
+        "firstDepositBonusClaimedDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD IST date when the First Deposit Bonus was claimed.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "phone",
+        "countryCode",
+        "passwordHash",
+        "inviteCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentLock": {
+      "title": "PaymentLock",
+      "description": "Immutable global uniqueness lock preventing a bank account number or UPI ID from being bound to multiple accounts or modified.",
+      "type": "object",
+      "properties": {
+        "lockType": {
+          "type": "string",
+          "enum": ["bank", "upi"]
+        },
+        "ownerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["lockType", "ownerPhone", "createdAt"]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "User-submitted feedback persisted for the Admin Panel feedback section.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "message": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "phone", "uid", "memberName", "message", "status", "createdAt"]
+    },
+    "NotificationEntry": {
+      "title": "NotificationEntry",
+      "description": "Per-user notification item filtered by today's date on the Notification tab.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "title", "body", "dateKey", "read", "createdAt"]
+    },
+    "GameBetRecord": {
+      "title": "GameBetRecord",
+      "description": "Real settled game bet record used for Game History and Game Statistics.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["lottery", "video", "Slot", "Fish", "sport", "ChessCard"]
+        },
+        "betTab": {
+          "type": "string",
+          "enum": ["Lottery", "Casino", "Fishing", "Rummy", "Original", "Slots", "Sports"]
+        },
+        "gameName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48
+        },
+        "period": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "betAmount": {
+          "type": "number"
+        },
+        "payoutAmount": {
+          "type": "number"
+        },
+        "netProfit": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Win", "Loss", "Pending"]
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "phone",
+        "id",
+        "category",
+        "betTab",
+        "gameName",
+        "period",
+        "betAmount",
+        "payoutAmount",
+        "netProfit",
+        "status",
+        "dateKey",
+        "createdAt"
+      ]
+    },
+    "GiftCouponRecord": {
+      "title": "GiftCouponRecord",
+      "description": "Real redeemed gift card / top-up coupon record.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Redeemed", "Active", "Expired"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "code", "title", "amount", "status", "createdAt"]
+    },
+    "DepositOrder": {
+      "title": "DepositOrder",
+      "description": "Gateway deposit order created server-side.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["UPI-QR", "UPI x QR", "E-Wallet", "Paytm x QR", "USDT-TRC20", "USDT-BEP20"]
+        },
+        "channelDisplay": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Completed", "Failed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "phone",
+        "orderNumber",
+        "amount",
+        "channel",
+        "channelDisplay",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WithdrawalOrder": {
+      "title": "WithdrawalOrder",
+      "description": "Withdrawal order created server-side with W + 10 digits + capital letters order number.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 24,
+          "pattern": "^W[0-9]{10}[A-Z]{4,8}$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["BANK_CARD", "UPI"]
+        },
+        "methodDisplay": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Processing", "Completed", "Rejected"]
+        },
+        "utr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 36
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "destinationMasked": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "phone",
+        "orderNumber",
+        "amount",
+        "method",
+        "methodDisplay",
+        "status",
+        "utr",
+        "remarks",
+        "destinationMasked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransactionEntry": {
+      "title": "TransactionEntry",
+      "description": "Append-only ledger record for user transaction history.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "amount": {
+          "type": "number"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["credit", "debit"]
+        },
+        "remark": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "type", "detail", "amount", "direction", "remark", "createdAt"]
+    },
+    "VipHistoryEntry": {
+      "title": "VipHistoryEntry",
+      "description": "Append-only VIP experience and reward claim log.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "expChange": {
+          "type": "number"
+        },
+        "rewardAmount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "title", "expChange", "rewardAmount", "createdAt"]
+    },
+    "WorkOrderEntry": {
+      "title": "WorkOrderEntry",
+      "description": "Self-Service Customer Support work order persisted for user Progress Query and future Admin Panel review.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^[0-9]*$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12,
+          "pattern": "^[0-9]*$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "deposit_not_received",
+            "withdrawal_problem",
+            "ifsc_modification",
+            "change_login_password",
+            "change_bank_name",
+            "modify_bank_info",
+            "modify_upi"
+          ]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Processing", "Resolved", "Rejected"]
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "amount": {
+          "type": "number"
+        },
+        "utr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 48
+        },
+        "orderTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "dateStr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "dayStr": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "formEntries": {
+          "type": "array",
+          "description": "Bounded list of up to 25 formatted key-value strings representing submitted form inputs."
+        },
+        "attachmentUrls": {
+          "type": "array",
+          "description": "Bounded list of up to 12 uploaded attachment references (label|filename|url)."
+        },
+        "adminRemark": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "phone",
+        "uid",
+        "category",
+        "categoryLabel",
+        "status",
+        "orderNumber",
+        "amount",
+        "utr",
+        "orderTime",
+        "dateStr",
+        "dayStr",
+        "formEntries",
+        "attachmentUrls",
+        "adminRemark",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportChatSession": {
+      "title": "SupportChatSession",
+      "description": "Online service live chat session keyed by chat_<uid>, ready for future Admin Panel agent replies.",
+      "type": "object",
+      "properties": {
+        "chatId": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 20,
+          "pattern": "^chat_[0-9]{6,12}$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^[0-9]*$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "waiting_admin", "resolved"]
+        },
+        "lastMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "unreadAdminCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "chatId",
+        "uid",
+        "phone",
+        "memberName",
+        "status",
+        "lastMessage",
+        "unreadAdminCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportChatMessage": {
+      "title": "SupportChatMessage",
+      "description": "Individual message inside an Online Service live chat session.",
+      "type": "object",
+      "properties": {
+        "chatId": {
+          "type": "string",
+          "minLength": 11,
+          "maxLength": 20,
+          "pattern": "^chat_[0-9]{6,12}$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "admin", "system"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "attachmentName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "chatId",
+        "id",
+        "uid",
+        "sender",
+        "text",
+        "attachmentUrl",
+        "attachmentName",
+        "createdAt"
+      ]
+    },
+    "InviteCodeIndex": {
+      "title": "InviteCodeIndex",
+      "description": "Immutable lookup mapping a unique agency invitation code to its owning account phone and UID.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "ownerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "ownerPhone", "ownerUid", "createdAt"]
+    },
+    "SubordinateRecord": {
+      "title": "SubordinateRecord",
+      "description": "Per-inviter subordinate tracking record storing level (1-6), registration date, deposit counts/amounts, first deposit, total bets, and earned commission.",
+      "type": "object",
+      "properties": {
+        "inviterPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "subUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "subPhoneMasked": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "subMemberName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "level": {
+          "type": "number",
+          "description": "Subordinate tier depth (1 = direct, 2-6 = team)."
+        },
+        "registeredDateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "depositCount": {
+          "type": "number"
+        },
+        "depositAmount": {
+          "type": "number"
+        },
+        "firstDepositAmount": {
+          "type": "number"
+        },
+        "firstDepositDateKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "totalBet": {
+          "type": "number"
+        },
+        "commissionEarned": {
+          "type": "number"
+        },
+        "lastActivityDateKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "inviterPhone",
+        "subUid",
+        "subPhoneMasked",
+        "subMemberName",
+        "level",
+        "registeredDateKey",
+        "depositCount",
+        "depositAmount",
+        "firstDepositAmount",
+        "firstDepositDateKey",
+        "totalBet",
+        "commissionEarned",
+        "lastActivityDateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Append-only daily attendance check-in bonus claim record.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "day": {
+          "type": "number",
+          "description": "Consecutive attendance day number (1 to 7)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Attendance bonus amount credited in INR."
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "day", "amount", "dateKey", "createdAt"]
+    },
+    "WheelInviteCodeIndex": {
+      "title": "WheelInviteCodeIndex",
+      "description": "Immutable Invite Wheel link lookup code (W + UID), strictly separate from Promotion agencyInviteCode.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 16,
+          "pattern": "^W[0-9]{6,12}$"
+        },
+        "ownerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "ownerPhone", "ownerUid", "createdAt"]
+    },
+    "WheelRecord": {
+      "title": "WheelRecord",
+      "description": "Append-only Invite Wheel reward event log (initial gift box reveal or wheel spin).",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "amount": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["gift_box", "free_spin", "invite_spin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "id", "cycleId", "memberName", "amount", "source", "createdAt"]
+    },
+    "WheelReferral": {
+      "title": "WheelReferral",
+      "description": "Tracks a friend invited specifically through the Invite Wheel link, along with deposit (>=200) and 3x turnover (>=600) qualification.",
+      "type": "object",
+      "properties": {
+        "inviterPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "subUid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "subPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "subMemberName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "depositTotal": {
+          "type": "number"
+        },
+        "betTotal": {
+          "type": "number"
+        },
+        "qualified": {
+          "type": "boolean"
+        },
+        "spinAwarded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "inviterPhone",
+        "subUid",
+        "subPhone",
+        "subMemberName",
+        "cycleId",
+        "depositTotal",
+        "betTotal",
+        "qualified",
+        "spinAwarded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WheelCashout": {
+      "title": "WheelCashout",
+      "description": "Invite Wheel Rs 500 cashout request with Pending -> Processing (10 min after admin approval) -> Success (wallet +500, requiredBet +1200) or Rejected with reason.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 12,
+          "pattern": "^[0-9]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24
+        },
+        "cycleId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Processing", "Success", "Rejected"]
+        },
+        "rejectReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "approvedAtMs": {
+          "type": "number"
+        },
+        "completeAfterMs": {
+          "type": "number"
+        },
+        "credited": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "phone",
+        "uid",
+        "memberName",
+        "cycleId",
+        "amount",
+        "status",
+        "rejectReason",
+        "approvedAtMs",
+        "completeAfterMs",
+        "credited",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WinGoRound": {
+      "title": "WinGoRound",
+      "description": "Immutable 24/7 server-authoritative WinGo RNS settled round record shared across all devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 18,
+          "maxLength": 28,
+          "pattern": "^(30s|1m|3m|5m)_[0-9]{15,20}$"
+        },
+        "interval": {
+          "type": "string",
+          "enum": ["30s", "1m", "3m", "5m"]
+        },
+        "period": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 20,
+          "pattern": "^[0-9]{15,20}$"
+        },
+        "number": {
+          "type": "number"
+        },
+        "colors": {
+          "type": "array"
+        },
+        "size": {
+          "type": "string",
+          "enum": ["Big", "Small"]
+        },
+        "settledAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "interval", "period", "number", "colors", "size", "settledAtMs", "createdAt"]
+    },
+    "WinGoHistory": {
+      "title": "WinGoHistory",
+      "description": "Rolling database store of strictly real completed WinGo rounds per interval (capped at max 50 newest records).",
+      "type": "object",
+      "properties": {
+        "interval": {
+          "type": "string",
+          "enum": ["30s", "1m", "3m", "5m"]
+        },
+        "rounds": {
+          "type": "array",
+          "description": "Bounded list of up to 50 real completed WinGo round records (newest first)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["interval", "rounds", "updatedAt"]
+    },
+    "WinGoBet": {
+      "title": "WinGoBet",
+      "description": "Per-user WinGo order record starting with W + digits, storing purchase amount, 2% tax, selection, and settled result.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 21,
+          "maxLength": 34,
+          "pattern": "^W[0-9]{20,33}$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "interval": {
+          "type": "string",
+          "enum": ["30s", "1m", "3m", "5m"]
+        },
+        "intervalLabel": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24
+        },
+        "period": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 20,
+          "pattern": "^[0-9]{15,20}$"
+        },
+        "betType": {
+          "type": "string",
+          "enum": ["color", "number", "size"]
+        },
+        "selection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "unitAmount": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "purchaseAmount": {
+          "type": "number"
+        },
+        "tax": {
+          "type": "number"
+        },
+        "amountAfterTax": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Success", "Lose"]
+        },
+        "resultNumber": {
+          "type": "number"
+        },
+        "resultColors": {
+          "type": "array"
+        },
+        "resultSize": {
+          "type": "string",
+          "enum": ["", "Big", "Small"]
+        },
+        "payoutAmount": {
+          "type": "number"
+        },
+        "netProfit": {
+          "type": "number"
+        },
+        "orderTime": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 32
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "phone",
+        "interval",
+        "intervalLabel",
+        "period",
+        "betType",
+        "selection",
+        "unitAmount",
+        "quantity",
+        "purchaseAmount",
+        "tax",
+        "amountAfterTax",
+        "status",
+        "resultNumber",
+        "resultColors",
+        "resultSize",
+        "payoutAmount",
+        "netProfit",
+        "orderTime",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RebateRecord": {
+      "title": "RebateRecord",
+      "description": "Immutable append-only One-Click Betting Rebate claim record (0.05% rate, minimum Rs 0.10).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Lottery", "Casino", "Rummy", "Slots"]
+        },
+        "bettingRebate": {
+          "type": "number",
+          "description": "Valid bet turnover washed in this claim."
+        },
+        "rebateRate": {
+          "type": "number",
+          "description": "Rebate commission rate percentage (0.05)."
+        },
+        "rebateAmount": {
+          "type": "number",
+          "description": "Credited rebate amount in INR (>= 0.10)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Completed"]
+        },
+        "createdAtStr": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 32
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "phone",
+        "category",
+        "bettingRebate",
+        "rebateRate",
+        "rebateAmount",
+        "status",
+        "createdAtStr",
+        "createdAtMs",
+        "createdAt"
+      ]
+    },
+    "AviatorBet": {
+      "title": "AviatorBet",
+      "description": "Per-user Aviator provably fair bet record with terminal state locking (Active -> CashedOut | Lost | Cancelled).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "roundId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[0-9]+$"
+        },
+        "panel": {
+          "type": "number"
+        },
+        "betAmount": {
+          "type": "number"
+        },
+        "cashoutMultiplier": {
+          "type": "number"
+        },
+        "crashMultiplier": {
+          "type": "number"
+        },
+        "payoutAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "CashedOut", "Lost", "Cancelled"]
+        },
+        "serverSeed": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "sha256Hash": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "timeStr": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "dateStr": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "phone",
+        "roundId",
+        "panel",
+        "betAmount",
+        "cashoutMultiplier",
+        "crashMultiplier",
+        "payoutAmount",
+        "status",
+        "serverSeed",
+        "sha256Hash",
+        "timeStr",
+        "dateStr",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AviatorHistory": {
+      "title": "AviatorHistory",
+      "description": "Rolling database store of strictly real completed Aviator rounds (capped at max 40 newest records; older records auto-pruned).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["main", "spribe"]
+        },
+        "rounds": {
+          "type": "array",
+          "description": "Bounded list of up to 40 real completed Aviator round records (newest first)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "rounds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/accounts/{phoneId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "User account document storing balance, requiredBet, VIP progress, profile settings, and immutable bound Bank Card and UPI details."
+    },
+    "/payment_locks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/PaymentLock"
+      },
+      "description": "Immutable global uniqueness locks keyed by bank_<sha256> or upi_<sha256>."
+    },
+    "/feedbacks/{feedbackId}": {
+      "schema": {
+        "$ref": "#/entities/FeedbackEntry"
+      },
+      "description": "User feedback submissions stored for the Admin Panel feedback section."
+    },
+    "/support_work_orders/{workOrderId}": {
+      "schema": {
+        "$ref": "#/entities/WorkOrderEntry"
+      },
+      "description": "Top-level Self Service work orders collection for future Admin Panel review."
+    },
+    "/support_chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/SupportChatSession"
+      },
+      "description": "Top-level Online Service live chat sessions keyed by chat_<uid> for future Admin Panel connection."
+    },
+    "/support_chats/{chatId}/messages/{msgId}": {
+      "schema": {
+        "$ref": "#/entities/SupportChatMessage"
+      },
+      "description": "Append-only chat messages for a support chat session."
+    },
+    "/accounts/{phoneId}/work_orders/{workOrderId}": {
+      "schema": {
+        "$ref": "#/entities/WorkOrderEntry"
+      },
+      "description": "Per-user mirror of submitted Self Service work orders for Progress Query."
+    },
+    "/accounts/{phoneId}/notifications/{notifId}": {
+      "schema": {
+        "$ref": "#/entities/NotificationEntry"
+      },
+      "description": "Per-user notifications filtered by today's date."
+    },
+    "/accounts/{phoneId}/bets/{betId}": {
+      "schema": {
+        "$ref": "#/entities/GameBetRecord"
+      },
+      "description": "Real settled game bets used for Game History and Game Statistics."
+    },
+    "/accounts/{phoneId}/gift_coupons/{couponId}": {
+      "schema": {
+        "$ref": "#/entities/GiftCouponRecord"
+      },
+      "description": "Real redeemed gift cards and top-up coupons belonging to the user."
+    },
+    "/accounts/{phoneId}/deposits/{orderNumber}": {
+      "schema": {
+        "$ref": "#/entities/DepositOrder"
+      },
+      "description": "Gateway deposit orders belonging to the user."
+    },
+    "/accounts/{phoneId}/withdrawals/{orderNumber}": {
+      "schema": {
+        "$ref": "#/entities/WithdrawalOrder"
+      },
+      "description": "Withdrawal orders belonging to the user."
+    },
+    "/accounts/{phoneId}/transactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/TransactionEntry"
+      },
+      "description": "Append-only transaction ledger entries belonging to the user."
+    },
+    "/accounts/{phoneId}/vip_history/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/VipHistoryEntry"
+      },
+      "description": "Append-only VIP EXP and reward claim records belonging to the user."
+    },
+    "/invite_codes/{code}": {
+      "schema": {
+        "$ref": "#/entities/InviteCodeIndex"
+      },
+      "description": "Immutable agency invite code lookup mapping code to owner phone and UID."
+    },
+    "/accounts/{phoneId}/subordinates/{subUid}": {
+      "schema": {
+        "$ref": "#/entities/SubordinateRecord"
+      },
+      "description": "Subordinate registration, deposit, first-deposit, bet, and commission stats under each inviter."
+    },
+    "/accounts/{phoneId}/attendance_history/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/AttendanceRecord"
+      },
+      "description": "Append-only daily attendance check-in history belonging to the user."
+    },
+    "/wheel_invite_codes/{code}": {
+      "schema": {
+        "$ref": "#/entities/WheelInviteCodeIndex"
+      },
+      "description": "Immutable Invite Wheel referral code index separate from Promotion invite codes."
+    },
+    "/wheel_cashouts/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/WheelCashout"
+      },
+      "description": "Top-level Invite Wheel cashout requests for Admin Panel approval/rejection."
+    },
+    "/accounts/{phoneId}/wheel_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/WheelRecord"
+      },
+      "description": "Append-only Invite Wheel gift reveal and spin records for the user."
+    },
+    "/accounts/{phoneId}/wheel_referrals/{subUid}": {
+      "schema": {
+        "$ref": "#/entities/WheelReferral"
+      },
+      "description": "Friends invited specifically via the Invite Wheel link with deposit and 3x turnover qualification tracking."
+    },
+    "/accounts/{phoneId}/wheel_cashouts/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/WheelCashout"
+      },
+      "description": "Per-user Wheel Cash Out History records with Pending/Processing/Success/Rejected lifecycle."
+    },
+    "/wingo_rounds/{roundId}": {
+      "schema": {
+        "$ref": "#/entities/WinGoRound"
+      },
+      "description": "Immutable 24/7 server-authoritative WinGo RNS settled round outcomes shared across all devices."
+    },
+    "/wingo_history/{intervalId}": {
+      "schema": {
+        "$ref": "#/entities/WinGoHistory"
+      },
+      "description": "Real-only rolling history of up to 50 completed WinGo rounds per interval (30s, 1m, 3m, 5m)."
+    },
+    "/accounts/{phoneId}/wingo_bets/{orderNumber}": {
+      "schema": {
+        "$ref": "#/entities/WinGoBet"
+      },
+      "description": "Per-user WinGo order history with W-prefixed order numbers, 2% tax breakdown, and terminal settlement locking."
+    },
+    "/accounts/{phoneId}/rebate_history/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/RebateRecord"
+      },
+      "description": "Append-only One-Click Betting Rebate claim records belonging to the user."
+    },
+    "/accounts/{phoneId}/aviator_bets/{betId}": {
+      "schema": {
+        "$ref": "#/entities/AviatorBet"
+      },
+      "description": "Per-user Aviator bets with provably fair seed/hash and terminal settlement locking."
+    },
+    "/aviator_history/{docId}": {
+      "schema": {
+        "$ref": "#/entities/AviatorHistory"
+      },
+      "description": "Real-only rolling history of up to 40 completed Aviator rounds (older records auto-deleted)."
+    }
+  }
+}
